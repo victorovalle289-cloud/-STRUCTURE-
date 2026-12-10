@@ -3,105 +3,149 @@ import { fetchFile, toBlobURL } from '@ffmpeg/util';
 import './style.css';
 
 const PRESETS = {
-  ultra_cinematic: {
-    label: 'ULTRA CINEMATIC',
+  free_fire_iphone_pro: {
+    label: 'FREE FIRE IPHONE PRO',
     values: {
-      structure: 68,
-      sharpen: 28,
-      clarity: 38,
-      vibrance: 36,
-      saturation: 58,
-      contrast: 58,
+      structure: 74,
+      sharpen: 32,
+      clarity: 42,
+      vibrance: 42,
+      saturation: 60,
+      contrast: 59,
+      brightness: 53,
+      temperature: 51,
+      denoise: 16,
+    },
+  },
+  iphone_17_pro: {
+    label: 'IPHONE 17 PRO LOOK',
+    values: {
+      structure: 66,
+      sharpen: 26,
+      clarity: 36,
+      vibrance: 32,
+      saturation: 56,
+      contrast: 57,
       brightness: 52,
-      temperature: 53,
+      temperature: 52,
       denoise: 18,
     },
   },
-  natural: {
-    label: 'Natural',
+  iphone_natural_hdr: {
+    label: 'IPHONE NATURAL HDR',
     values: {
-      structure: 35,
-      sharpen: 15,
-      clarity: 15,
-      vibrance: 12,
-      saturation: 52,
-      contrast: 52,
-      brightness: 50,
-      temperature: 50,
-      denoise: 10,
-    },
-  },
-  cinematic: {
-    label: 'Cinematic',
-    values: {
-      structure: 50,
-      sharpen: 20,
-      clarity: 30,
-      vibrance: 22,
+      structure: 55,
+      sharpen: 22,
+      clarity: 34,
+      vibrance: 24,
       saturation: 54,
-      contrast: 60,
-      brightness: 49,
-      temperature: 47,
+      contrast: 55,
+      brightness: 54,
+      temperature: 51,
       denoise: 15,
     },
   },
-  ultra_color: {
-    label: 'Ultra Color',
+  free_fire_ultra_pro: {
+    label: 'FREE FIRE ULTRA PRO',
     values: {
-      structure: 45,
-      sharpen: 22,
-      clarity: 28,
-      vibrance: 60,
-      saturation: 66,
-      contrast: 55,
-      brightness: 52,
-      temperature: 52,
+      structure: 80,
+      sharpen: 38,
+      clarity: 46,
+      vibrance: 48,
+      saturation: 63,
+      contrast: 61,
+      brightness: 53,
+      temperature: 50,
+      denoise: 14,
+    },
+  },
+  free_fire_competitivo: {
+    label: 'FREE FIRE COMPETITIVO',
+    values: {
+      structure: 76,
+      sharpen: 40,
+      clarity: 50,
+      vibrance: 35,
+      saturation: 56,
+      contrast: 60,
+      brightness: 55,
+      temperature: 49,
       denoise: 10,
     },
   },
-  gaming_hdr: {
-    label: 'Gaming HDR',
+  cinematic_ultra: {
+    label: 'CINEMATIC ULTRA',
     values: {
-      structure: 78,
-      sharpen: 38,
-      clarity: 48,
-      vibrance: 46,
-      saturation: 62,
+      structure: 58,
+      sharpen: 24,
+      clarity: 38,
+      vibrance: 28,
+      saturation: 55,
       contrast: 62,
-      brightness: 54,
-      temperature: 51,
+      brightness: 49,
+      temperature: 47,
+      denoise: 20,
+    },
+  },
+  color_master: {
+    label: 'COLOR MASTER',
+    values: {
+      structure: 52,
+      sharpen: 24,
+      clarity: 30,
+      vibrance: 56,
+      saturation: 64,
+      contrast: 56,
+      brightness: 52,
+      temperature: 52,
       denoise: 12,
     },
   },
-  detalles_pro: {
-    label: 'Detalles Pro',
+  sharp_detail_pro: {
+    label: 'SHARP DETAIL PRO',
     values: {
-      structure: 85,
-      sharpen: 42,
-      clarity: 35,
-      vibrance: 15,
-      saturation: 50,
-      contrast: 54,
-      brightness: 50,
+      structure: 86,
+      sharpen: 44,
+      clarity: 36,
+      vibrance: 18,
+      saturation: 52,
+      contrast: 55,
+      brightness: 51,
       temperature: 50,
       denoise: 22,
+    },
+  },
+  natural_original: {
+    label: 'NATURAL ORIGINAL',
+    values: {
+      structure: 20,
+      sharpen: 10,
+      clarity: 10,
+      vibrance: 8,
+      saturation: 50,
+      contrast: 50,
+      brightness: 50,
+      temperature: 50,
+      denoise: 5,
     },
   },
 };
 
 const CONTROL_DEFS = [
-  { id: 'structure', label: 'ESTRUCTURA', default: 68, desc: 'Realce adaptativo de microtexturas y detalles finos.' },
-  { id: 'sharpen', label: 'NITIDEZ', default: 28, desc: 'Definición de bordes sin generar halos artificiales.' },
-  { id: 'clarity', label: 'CLARIDAD', default: 38, desc: 'Microcontraste local y profundidad de escena.' },
-  { id: 'vibrance', label: 'INTENSIDAD COLOR', default: 36, desc: 'Aumenta colores apagados sin saturar en exceso.' },
-  { id: 'saturation', label: 'SATURACIÓN', default: 58, desc: 'Riqueza cromática general (50 = neutro).' },
-  { id: 'contrast', label: 'CONTRASTE', default: 58, desc: 'Contraste cinematográfico entre luces y sombras (50 = neutro).' },
-  { id: 'brightness', label: 'BRILLO / EXPOSICIÓN', default: 52, desc: 'Recuperación de zonas oscuras e iluminación (50 = neutro).' },
-  { id: 'temperature', label: 'TEMPERATURA', default: 53, desc: 'Balance frío/cálido de la imagen (50 = neutro).' },
-  { id: 'denoise', label: 'REDUCCIÓN RUIDO', default: 18, desc: 'Limpieza de grano y artefactos de compresión.' },
+  { id: 'structure', label: 'ESTRUCTURA', default: 74, desc: 'Textura fina y microcontraste sin halos.' },
+  { id: 'sharpen', label: 'NITIDEZ', default: 32, desc: 'Definición limpia de bordes y personajes.' },
+  { id: 'clarity', label: 'CLARIDAD', default: 42, desc: 'Separación visual entre sujeto y escenario.' },
+  { id: 'vibrance', label: 'INTENSIDAD COLOR', default: 42, desc: 'Colores vivos sin sobresaturar tonos de piel.' },
+  { id: 'saturation', label: 'SATURACIÓN', default: 60, desc: 'Riqueza cromática equilibrada (50 = neutro).' },
+  { id: 'contrast', label: 'CONTRASTE', default: 59, desc: 'Sombras profundas y blancos limpios (50 = neutro).' },
+  { id: 'brightness', label: 'BRILLO / SOMBRAS', default: 53, desc: 'Recuperación de detalles oscuros (50 = neutro).' },
+  { id: 'temperature', label: 'BALANCE BLANCOS', default: 51, desc: 'Temperatura fría/cálida estilo iPhone Pro (50 = neutro).' },
+  { id: 'denoise', label: 'REDUCCIÓN RUIDO', default: 16, desc: 'Limpieza inteligente de grano y artefactos.' },
 ];
 
 const SUPPORTED_EXTS = ['mp4', 'mov', 'mkv', 'avi', 'webm', 'm4v'];
+const IS_ANDROID = /android/i.test(navigator.userAgent);
+const DEVICE_MEM_GB = navigator.deviceMemory || (IS_ANDROID ? 4 : 8);
 
 const app = document.querySelector('#app');
 
@@ -142,9 +186,10 @@ app.innerHTML = `
         </div>
         <div class="brand-text">
           <div class="brand-name">STRUCTURE <span>AI</span></div>
-          <div class="brand-subtitle">VIDEO ENHANCEMENT ENGINE</div>
+          <div class="brand-subtitle">IPHONE VISUAL ENGINE · V2</div>
         </div>
       </div>
+
       <div class="topbar-actions">
         <button id="installPwaBtn" class="btn-install-pwa hidden" type="button">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -162,7 +207,7 @@ app.innerHTML = `
     </header>
 
     <div id="iosInstallBanner" class="ios-install-banner hidden">
-      <span>En iPhone/iPad: pulsa el botón <strong>Compartir</strong> en Safari y selecciona <strong>«Añadir a pantalla de inicio»</strong> para instalar STRUCTURE AI.</span>
+      <span>En iPhone/iPad: pulsa <strong>Compartir</strong> en Safari y selecciona <strong>«Añadir a pantalla de inicio»</strong> para instalar STRUCTURE AI.</span>
       <button id="closeIosBanner" class="btn-ghost" type="button">Cerrar</button>
     </div>
 
@@ -187,7 +232,7 @@ app.innerHTML = `
             </svg>
           </div>
           <h2>Cargar video para mejorar</h2>
-          <p>Compatible con MP4, MOV, MKV, AVI, WEBM y M4V. Procesamiento local en tu dispositivo.</p>
+          <p>Compatible con MP4, MOV, MKV, AVI, WEBM y M4V. Optimizado para Free Fire y clips móviles.</p>
           <button id="chooseBtn" class="btn-select" type="button">Seleccionar video</button>
         </div>
 
@@ -197,7 +242,7 @@ app.innerHTML = `
             <video id="videoEnhanced" class="video-enhanced" playsinline preload="auto"></video>
 
             <span class="compare-tag before">ANTES · ORIGINAL</span>
-            <span class="compare-tag after">DESPUÉS · MEJORADO</span>
+            <span class="compare-tag after">DESPUÉS · IPHONE ENGINE</span>
 
             <div id="splitLine" class="split-line"></div>
             <div id="splitHandle" class="split-handle" role="slider" aria-label="Comparar antes y después" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
@@ -227,8 +272,8 @@ app.innerHTML = `
       </div>
 
       <div class="controls-card">
-        <div class="controls-header">
-          <h3>Perfiles inteligentes</h3>
+        <div class="section-title-row">
+          <span class="section-tag">GAMING COLOR MASTER</span>
           <button id="resetBtn" class="btn-ghost" type="button">Restablecer</button>
         </div>
 
@@ -241,43 +286,81 @@ app.innerHTML = `
             .join('')}
         </div>
 
-        <div class="controls-header" style="margin-top:4px">
-          <h3>Sistema de color y detalle</h3>
-        </div>
-
-        <div class="sliders-grid">
-          ${CONTROL_DEFS.map(
-            (c) => `
-            <div class="control-box">
-              <div class="control-top">
-                <label class="control-label" for="${c.id}">${c.label}</label>
-                <output id="${c.id}Out" class="control-value">${c.default}</output>
-              </div>
-              <input id="${c.id}" class="range-slider" type="range" min="0" max="100" value="${c.default}" />
-              <p class="control-desc">${c.desc}</p>
-            </div>
-          `
-          ).join('')}
-        </div>
-
-        <div class="export-options">
-          <div class="export-field">
-            <label for="qualitySelect">Calidad de exportación</label>
-            <select id="qualitySelect" class="export-select">
-              <option value="22">Alta (CRF 22)</option>
-              <option value="19" selected>Muy alta (CRF 19)</option>
-              <option value="16">Máxima (CRF 16)</option>
-            </select>
+        <div class="section-block">
+          <div class="section-title-row">
+            <span class="section-tag">MOTOR IPHONE VISUAL</span>
+            <span id="perfBadge" class="perf-badge">
+              ${IS_ANDROID || DEVICE_MEM_GB <= 6 ? 'ANDROID PERFORMANCE MODE: ACTIVO' : `RAM DETECTADA: ~${DEVICE_MEM_GB} GB`}
+            </span>
           </div>
-          <div class="export-field">
-            <label for="bitrateSelect">Bitrate de video</label>
-            <select id="bitrateSelect" class="export-select">
-              <option value="auto" selected>Automático (CRF)</option>
-              <option value="4M">4 Mbps</option>
-              <option value="8M">8 Mbps</option>
-              <option value="12M">12 Mbps</option>
-              <option value="20M">20 Mbps</option>
-            </select>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>ANDROID PERFORMANCE MODE</strong>
+              <small>Optimiza memoria RAM y estabilidad para teléfonos como Redmi Note 14.</small>
+            </div>
+            <input id="androidPerfToggle" class="toggle-input" type="checkbox" ${IS_ANDROID || DEVICE_MEM_GB <= 6 ? 'checked' : ''} />
+          </div>
+
+          <div class="sliders-grid">
+            ${CONTROL_DEFS.map(
+              (c) => `
+              <div class="control-box">
+                <div class="control-top">
+                  <label class="control-label" for="${c.id}">${c.label}</label>
+                  <output id="${c.id}Out" class="control-value">${c.default}</output>
+                </div>
+                <input id="${c.id}" class="range-slider" type="range" min="0" max="100" value="${c.default}" />
+                <p class="control-desc">${c.desc}</p>
+              </div>
+            `
+            ).join('')}
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-title-row">
+            <span class="section-tag">EXPORTACIÓN PROFESIONAL H.264</span>
+          </div>
+
+          <div class="export-options-v2">
+            <div class="export-field">
+              <label for="qualitySelect">Calidad</label>
+              <select id="qualitySelect" class="export-select">
+                <option value="24">Estándar (CRF 24)</option>
+                <option value="21">Alta (CRF 21)</option>
+                <option value="18" selected>Ultra (CRF 18)</option>
+                <option value="15">Máxima (CRF 15)</option>
+              </select>
+            </div>
+            <div class="export-field">
+              <label for="bitrateSelect">Bitrate</label>
+              <select id="bitrateSelect" class="export-select">
+                <option value="auto" selected>Automático</option>
+                <option value="8M">8 Mbps</option>
+                <option value="12M">12 Mbps</option>
+                <option value="20M">20 Mbps</option>
+                <option value="30M">30 Mbps</option>
+              </select>
+            </div>
+            <div class="export-field">
+              <label for="fpsSelect">FPS</label>
+              <select id="fpsSelect" class="export-select">
+                <option value="original" selected>Original</option>
+                <option value="30">30 FPS</option>
+                <option value="60">60 FPS</option>
+                <option value="90">90 FPS</option>
+                <option value="120">120 FPS</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <strong>Interpolación de movimiento (opcional)</strong>
+              <small>Suaviza transiciones al subir a 60/90/120 FPS (no crea cuadros reales nativos; alto consumo de CPU/RAM).</small>
+            </div>
+            <input id="interpToggle" class="toggle-input" type="checkbox" />
           </div>
         </div>
 
@@ -301,7 +384,7 @@ app.innerHTML = `
             </div>
           </div>
 
-          <a id="downloadBtn" class="btn-download hidden" download="structure-ai-enhanced.mp4">
+          <a id="downloadBtn" class="btn-download hidden" download="structure-ai-v2.mp4">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="7 10 12 15 17 10" />
@@ -311,14 +394,14 @@ app.innerHTML = `
           </a>
 
           <p id="noticeText" class="notice">
-            FFmpeg WebAssembly · Procesamiento local en tu navegador (MP4 H.264 + AAC).
+            STRUCTURE AI V2 · Motor iPhone Visual + FFmpeg WebAssembly (H.264 + AAC).
           </p>
         </div>
       </div>
     </section>
 
     <footer class="footer">
-      <span>STRUCTURE AI · VIDEO ENHANCEMENT ENGINE</span>
+      <span>STRUCTURE AI V2 · IPHONE VISUAL ENGINE</span>
       <span>Procesamiento local en dispositivo · MP4 H.264</span>
     </footer>
   </main>
@@ -334,7 +417,7 @@ let engineLoaded = false;
 let isBusy = false;
 let cancelRequested = false;
 let processStartTime = 0;
-let lastFfmpegLog = '';
+let ffmpegLogs = [];
 let splitPercent = 50;
 
 function updateSliderFill(input) {
@@ -353,14 +436,12 @@ function getControlValues() {
 function updateLivePreviewFilter() {
   const v = getControlValues();
 
-  // Sharpness & Structure approximation via 3x3 convolution
   const sharpAmount = (v.structure / 100) * 0.35 + (v.sharpen / 100) * 0.45;
   const center = (1 + 4 * sharpAmount).toFixed(3);
   const edge = (-sharpAmount).toFixed(3);
   $('convMatrix').setAttribute('kernelMatrix', `0 ${edge} 0 ${edge} ${center} ${edge} 0 ${edge} 0`);
 
-  // Clarity + Contrast + Brightness
-  const contrastFactor = 1 + ((v.contrast - 50) / 50) * 0.25 + (v.clarity / 100) * 0.14;
+  const contrastFactor = 1 + ((v.contrast - 50) / 50) * 0.24 + (v.clarity / 100) * 0.14;
   const brightnessOffset = ((v.brightness - 50) / 50) * 0.14;
   const slope = Math.max(0.5, contrastFactor).toFixed(3);
   const intercept = (-(contrastFactor - 1) * 0.5 + brightnessOffset).toFixed(3);
@@ -371,9 +452,8 @@ function updateLivePreviewFilter() {
     fn.setAttribute('intercept', intercept);
   }
 
-  // Saturation + Vibrance + Temperature CSS approximation
-  const sat = Math.max(0.2, 1 + ((v.saturation - 50) / 50) * 0.45 + (v.vibrance / 100) * 0.28).toFixed(3);
-  const tempShift = ((v.temperature - 50) / 50) * 8; // subtle hue/sepia feel
+  const sat = Math.max(0.2, 1 + ((v.saturation - 50) / 50) * 0.45 + (v.vibrance / 100) * 0.25).toFixed(3);
+  const tempShift = ((v.temperature - 50) / 50) * 8;
   const sepia = tempShift > 0 ? (tempShift * 0.015).toFixed(3) : '0';
   const hue = tempShift < 0 ? `${(tempShift * 1.2).toFixed(1)}deg` : '0deg';
 
@@ -417,7 +497,7 @@ $('presetsBar').addEventListener('click', (e) => {
 });
 
 $('resetBtn').addEventListener('click', () => {
-  applyPreset('natural');
+  applyPreset('natural_original');
 });
 
 updateLivePreviewFilter();
@@ -474,17 +554,13 @@ $('splitHandle').addEventListener('pointerdown', (e) => {
   $('splitHandle').setPointerCapture(e.pointerId);
   updateSplitFromClientX(e.clientX);
 });
-
 $('splitHandle').addEventListener('pointermove', (e) => {
-  if (!draggingSplit) return;
-  updateSplitFromClientX(e.clientX);
+  if (draggingSplit) updateSplitFromClientX(e.clientX);
 });
-
 $('splitHandle').addEventListener('pointerup', () => {
   draggingSplit = false;
   $('splitHandle').classList.remove('active');
 });
-
 $('viewport').addEventListener('pointerdown', (e) => {
   if (e.target === $('splitHandle') || $('splitHandle').contains(e.target)) return;
   updateSplitFromClientX(e.clientX);
@@ -552,11 +628,10 @@ function loadVideo(file) {
   const formatLabel = (ext || 'video').toUpperCase();
   $('fileMeta').textContent = `${formatLabel} · ${sizeMb} MB`;
 
-  const devMem = navigator.deviceMemory || 4;
-  if (file.size > devMem * 180 * 1024 * 1024) {
-    setNotice(`Archivo grande (${sizeMb} MB) para procesamiento en navegador. Si falta memoria, usa un archivo más ligero.`, false);
+  if (file.size > DEVICE_MEM_GB * 140 * 1024 * 1024) {
+    setNotice(`Advertencia: archivo grande (${sizeMb} MB) para la RAM disponible (~${DEVICE_MEM_GB} GB). Se recomienda Android Performance Mode.`, false);
   } else {
-    setNotice('Video cargado. Ajusta los controles o elige un perfil y pulsa Procesar.');
+    setNotice('Video cargado. Selecciona un perfil (ej. FREE FIRE IPHONE PRO) y pulsa Procesar.');
   }
 
   vEnh.onloadedmetadata = () => {
@@ -610,60 +685,93 @@ $('seekBar').addEventListener('input', (e) => {
   vOrig.currentTime = targetTime;
 });
 
+async function loadCoreWithFallback(ff) {
+  const cdns = [
+    'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd',
+    'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd',
+  ];
+  let lastErr = null;
+  for (const base of cdns) {
+    try {
+      const coreURL = await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript');
+      const wasmURL = await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm');
+      await ff.load({ coreURL, wasmURL });
+      return;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw new Error(`No se pudo descargar FFmpeg WebAssembly desde CDN (${lastErr?.message || 'sin conexión'})`);
+}
+
 async function ensureEngine() {
   if (engineLoaded && ffmpeg) return;
   ffmpeg = new FFmpeg();
   ffmpeg.on('log', ({ message }) => {
-    if (message && message.trim()) lastFfmpegLog = message.trim();
+    if (message && message.trim()) {
+      ffmpegLogs.push(message.trim());
+      if (ffmpegLogs.length > 25) ffmpegLogs.shift();
+    }
   });
   ffmpeg.on('progress', ({ progress }) => {
     if (cancelRequested) return;
     const p = Math.max(0, Math.min(1, progress));
     const elapsed = (Date.now() - processStartTime) / 1000;
     const eta = p > 0.03 ? (elapsed / p) * (1 - p) : 0;
-    setProgress(8 + p * 86, `Procesando fotogramas...${formatEta(eta)}`);
+    setProgress(10 + p * 84, `Procesando fotogramas...${formatEta(eta)}`);
   });
   setProgress(2, 'Cargando motor FFmpeg WebAssembly...');
-  const base = 'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd';
-  await ffmpeg.load({
-    coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
-    wasmURL: await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm'),
-  });
+  await loadCoreWithFallback(ffmpeg);
   engineLoaded = true;
 }
 
-function buildFilterChain(v) {
-  const filters = ['format=yuv420p'];
+function buildFilterChain(v, fpsChoice, useInterp, androidPerf) {
+  // Always ensure even dimensions for libx264 + yuv420p
+  const filters = ['scale=trunc(iw/2)*2:trunc(ih/2)*2', 'format=yuv420p'];
 
-  if (v.denoise > 0) {
-    const luma = ((v.denoise / 100) * 3.5).toFixed(2);
-    const chroma = ((v.denoise / 100) * 2.5).toFixed(2);
+  if (v.denoise > 0 && !androidPerf) {
+    const luma = ((v.denoise / 100) * 3.2).toFixed(2);
+    const chroma = ((v.denoise / 100) * 2.2).toFixed(2);
     filters.push(`hqdn3d=${luma}:${chroma}:3:3`);
   }
 
   if (v.structure > 0) {
-    const amt = ((v.structure / 100) * 0.95).toFixed(2);
+    const amt = ((v.structure / 100) * 0.9).toFixed(2);
     filters.push(`unsharp=5:5:${amt}:5:5:0`);
   }
 
   if (v.sharpen > 0) {
-    const amt = ((v.sharpen / 100) * 0.85).toFixed(2);
+    const amt = ((v.sharpen / 100) * 0.8).toFixed(2);
     filters.push(`unsharp=3:3:${amt}:3:3:0`);
   }
 
   const contrast = (1 + ((v.contrast - 50) / 50) * 0.22 + (v.clarity / 100) * 0.12).toFixed(3);
-  const brightness = (((v.brightness - 50) / 50) * 0.12).toFixed(3);
-  const saturation = Math.max(0.1, 1 + ((v.saturation - 50) / 50) * 0.4 + (v.vibrance / 100) * 0.22).toFixed(3);
+  const brightness = (((v.brightness - 50) / 50) * 0.11).toFixed(3);
+  const saturation = Math.max(0.1, 1 + ((v.saturation - 50) / 50) * 0.38 + (v.vibrance / 100) * 0.22).toFixed(3);
   filters.push(`eq=contrast=${contrast}:brightness=${brightness}:saturation=${saturation}`);
 
   if (v.temperature !== 50) {
     const shift = ((v.temperature - 50) / 50) * 0.14;
-    const rs = shift.toFixed(3);
-    const bs = (-shift).toFixed(3);
-    filters.push(`colorbalance=rs=${rs}:bs=${bs}`);
+    filters.push(`colorbalance=rs=${shift.toFixed(3)}:bs=${(-shift).toFixed(3)}`);
+  }
+
+  if (fpsChoice !== 'original') {
+    if (useInterp && !androidPerf) {
+      filters.push(`minterpolate=fps=${fpsChoice}:mi_mode=blend`);
+    } else {
+      filters.push(`fps=${fpsChoice}`);
+    }
   }
 
   return filters;
+}
+
+function formatErrorDetail(err) {
+  if (err instanceof Error && err.message) return err.message;
+  if (typeof err === 'string' && err.trim()) return err;
+  const logTail = ffmpegLogs.slice(-3).join(' | ');
+  if (logTail) return logTail;
+  return 'Fallo interno de FFmpeg WebAssembly (verifica formato o memoria disponible).';
 }
 
 $('cancelBtn').addEventListener('click', () => {
@@ -689,7 +797,7 @@ $('processBtn').addEventListener('click', async () => {
   if (!currentFile || isBusy) return;
   isBusy = true;
   cancelRequested = false;
-  lastFfmpegLog = '';
+  ffmpegLogs = [];
   processStartTime = Date.now();
 
   $('processBtn').disabled = true;
@@ -698,7 +806,7 @@ $('processBtn').addEventListener('click', async () => {
 
   const ext = getFileExtension(currentFile.name) || 'mp4';
   const inputName = `input.${ext}`;
-  const outputName = 'structure-ai-enhanced.mp4';
+  const outputName = 'structure-ai-v2.mp4';
 
   try {
     await ensureEngine();
@@ -708,9 +816,18 @@ $('processBtn').addEventListener('click', async () => {
     await ffmpeg.writeFile(inputName, await fetchFile(currentFile));
     if (cancelRequested) return;
 
-    const filters = buildFilterChain(getControlValues());
+    const dirEntries = await ffmpeg.listDir('/');
+    if (!dirEntries.some((entry) => entry.name === inputName)) {
+      throw new Error('No se pudo escribir el archivo de entrada en el sistema de archivos WASM.');
+    }
+
+    const androidPerf = $('androidPerfToggle').checked;
+    const fpsChoice = $('fpsSelect').value;
+    const useInterp = $('interpToggle').checked;
     const crf = $('qualitySelect').value;
     const bitrate = $('bitrateSelect').value;
+
+    const filters = buildFilterChain(getControlValues(), fpsChoice, useInterp, androidPerf);
 
     const args = [
       '-i', inputName,
@@ -719,7 +836,9 @@ $('processBtn').addEventListener('click', async () => {
       '-vf', filters.join(','),
       '-c:v', 'libx264',
       '-preset', 'ultrafast',
-      ...(bitrate === 'auto' ? ['-crf', crf] : ['-b:v', bitrate, '-maxrate', bitrate, '-bufsize', bitrate]),
+      ...(bitrate === 'auto'
+        ? ['-crf', crf]
+        : ['-b:v', bitrate, '-maxrate', bitrate, '-bufsize', bitrate]),
       '-pix_fmt', 'yuv420p',
       '-c:a', 'aac',
       '-b:a', '192k',
@@ -727,17 +846,20 @@ $('processBtn').addEventListener('click', async () => {
       outputName,
     ];
 
-    setProgress(7, 'Iniciando procesamiento de video...');
+    setProgress(8, 'Iniciando procesamiento de video...');
     const exitCode = await ffmpeg.exec(args);
     if (cancelRequested) return;
     if (exitCode !== 0) {
-      throw new Error(lastFfmpegLog || `FFmpeg finalizó con código ${exitCode}`);
+      throw new Error(ffmpegLogs.slice(-3).join(' | ') || `FFmpeg finalizó con código ${exitCode}`);
     }
 
-    setProgress(97, 'Generando archivo MP4...');
+    setProgress(96, 'Verificando archivo MP4...');
     const data = await ffmpeg.readFile(outputName);
-    const blob = new Blob([data.buffer], { type: 'video/mp4' });
+    if (!data || data.byteLength === 0) {
+      throw new Error('El archivo MP4 generado está vacío.');
+    }
 
+    const blob = new Blob([data.buffer], { type: 'video/mp4' });
     if (outputUrl) URL.revokeObjectURL(outputUrl);
     outputUrl = URL.createObjectURL(blob);
 
@@ -745,7 +867,7 @@ $('processBtn').addEventListener('click', async () => {
     $('downloadBtn').classList.remove('hidden');
 
     setProgress(100, '¡Video mejorado listo!');
-    setNotice(`Listo: ${(blob.size / 1048576).toFixed(1)} MB. Pulsa "Descargar video MP4".`);
+    setNotice(`Exportación completada: ${(blob.size / 1048576).toFixed(1)} MB (MP4 H.264).`);
 
     try {
       await ffmpeg.deleteFile(inputName);
@@ -755,13 +877,13 @@ $('processBtn').addEventListener('click', async () => {
     }
   } catch (err) {
     if (cancelRequested) return;
-    console.error(err);
+    console.error('STRUCTURE AI Error:', err, ffmpegLogs);
     $('progressBox').classList.add('hidden');
-    const detail = err?.message || lastFfmpegLog || 'Error desconocido';
+    const detail = formatErrorDetail(err);
     const isMem = /memory|oom|out of memory|allocation/i.test(detail);
     setNotice(
       isMem
-        ? 'Memoria insuficiente en el navegador para este video. Prueba con un archivo más ligero o menor bitrate.'
+        ? 'Memoria insuficiente en el dispositivo. Activa Android Performance Mode o usa un video más ligero.'
         : `Error al procesar: ${detail}`,
       true
     );

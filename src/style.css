@@ -928,3 +928,90 @@ body {
   justify-content: space-between;
   gap: 12px;
 }
+
+/* STRUCTURE AI V2 Sections & Controls */
+.section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.section-tag {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--electric-bright);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.perf-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toggle-info strong {
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+.toggle-info small {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.toggle-input {
+  width: 42px;
+  height: 22px;
+  accent-color: var(--electric);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.export-options-v2 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 820px) {
+  .export-options-v2 {
+    grid-template-columns: 1fr;
+  }
+}
