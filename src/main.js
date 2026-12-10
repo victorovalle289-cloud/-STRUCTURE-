@@ -145,11 +145,26 @@ app.innerHTML = `
           <div class="brand-subtitle">VIDEO ENHANCEMENT ENGINE</div>
         </div>
       </div>
-      <div class="status-pill">
-        <span class="status-dot"></span>
-        PROCESAMIENTO LOCAL
+      <div class="topbar-actions">
+        <button id="installPwaBtn" class="btn-install-pwa hidden" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          INSTALAR STRUCTURE AI
+        </button>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          PROCESAMIENTO LOCAL
+        </div>
       </div>
     </header>
+
+    <div id="iosInstallBanner" class="ios-install-banner hidden">
+      <span>En iPhone/iPad: pulsa el botón <strong>Compartir</strong> en Safari y selecciona <strong>«Añadir a pantalla de inicio»</strong> para instalar STRUCTURE AI.</span>
+      <button id="closeIosBanner" class="btn-ghost" type="button">Cerrar</button>
+    </div>
 
     <section class="workspace">
       <div class="stage-card">
@@ -760,4 +775,59 @@ $('processBtn').addEventListener('click', async () => {
 window.addEventListener('beforeunload', () => {
   if (videoUrl) URL.revokeObjectURL(videoUrl);
   if (outputUrl) URL.revokeObjectURL(outputUrl);
+});
+
+// PWA Service Worker & Installation
+let deferredInstallPrompt = null;
+
+function isStandaloneMode() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function isIosDevice() {
+  return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => {
+      console.warn('Service Worker registration failed:', err);
+    });
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (!isStandaloneMode()) {
+    $('installPwaBtn').classList.remove('hidden');
+  }
+});
+
+$('installPwaBtn').addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  const { outcome } = await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  if (outcome === 'accepted') {
+    $('installPwaBtn').classList.add('hidden');
+    setNotice('Instalando STRUCTURE AI en tu dispositivo...');
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  $('installPwaBtn').classList.add('hidden');
+  setNotice('STRUCTURE AI instalada correctamente. Ya puedes abrirla como aplicación.');
+});
+
+if (isIosDevice() && !isStandaloneMode()) {
+  $('iosInstallBanner').classList.remove('hidden');
+}
+
+$('closeIosBanner').addEventListener('click', () => {
+  $('iosInstallBanner').classList.add('hidden');
 });
