@@ -2,6 +2,107 @@ import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { fetchFile, toBlobURL } from '@ffmpeg/util';
 import './style.css';
 
+const PRESETS = {
+  ultra_cinematic: {
+    label: 'ULTRA CINEMATIC',
+    values: {
+      structure: 68,
+      sharpen: 28,
+      clarity: 38,
+      vibrance: 36,
+      saturation: 58,
+      contrast: 58,
+      brightness: 52,
+      temperature: 53,
+      denoise: 18,
+    },
+  },
+  natural: {
+    label: 'Natural',
+    values: {
+      structure: 35,
+      sharpen: 15,
+      clarity: 15,
+      vibrance: 12,
+      saturation: 52,
+      contrast: 52,
+      brightness: 50,
+      temperature: 50,
+      denoise: 10,
+    },
+  },
+  cinematic: {
+    label: 'Cinematic',
+    values: {
+      structure: 50,
+      sharpen: 20,
+      clarity: 30,
+      vibrance: 22,
+      saturation: 54,
+      contrast: 60,
+      brightness: 49,
+      temperature: 47,
+      denoise: 15,
+    },
+  },
+  ultra_color: {
+    label: 'Ultra Color',
+    values: {
+      structure: 45,
+      sharpen: 22,
+      clarity: 28,
+      vibrance: 60,
+      saturation: 66,
+      contrast: 55,
+      brightness: 52,
+      temperature: 52,
+      denoise: 10,
+    },
+  },
+  gaming_hdr: {
+    label: 'Gaming HDR',
+    values: {
+      structure: 78,
+      sharpen: 38,
+      clarity: 48,
+      vibrance: 46,
+      saturation: 62,
+      contrast: 62,
+      brightness: 54,
+      temperature: 51,
+      denoise: 12,
+    },
+  },
+  detalles_pro: {
+    label: 'Detalles Pro',
+    values: {
+      structure: 85,
+      sharpen: 42,
+      clarity: 35,
+      vibrance: 15,
+      saturation: 50,
+      contrast: 54,
+      brightness: 50,
+      temperature: 50,
+      denoise: 22,
+    },
+  },
+};
+
+const CONTROL_DEFS = [
+  { id: 'structure', label: 'ESTRUCTURA', default: 68, desc: 'Realce adaptativo de microtexturas y detalles finos.' },
+  { id: 'sharpen', label: 'NITIDEZ', default: 28, desc: 'Definición de bordes sin generar halos artificiales.' },
+  { id: 'clarity', label: 'CLARIDAD', default: 38, desc: 'Microcontraste local y profundidad de escena.' },
+  { id: 'vibrance', label: 'INTENSIDAD COLOR', default: 36, desc: 'Aumenta colores apagados sin saturar en exceso.' },
+  { id: 'saturation', label: 'SATURACIÓN', default: 58, desc: 'Riqueza cromática general (50 = neutro).' },
+  { id: 'contrast', label: 'CONTRASTE', default: 58, desc: 'Contraste cinematográfico entre luces y sombras (50 = neutro).' },
+  { id: 'brightness', label: 'BRILLO / EXPOSICIÓN', default: 52, desc: 'Recuperación de zonas oscuras e iluminación (50 = neutro).' },
+  { id: 'temperature', label: 'TEMPERATURA', default: 53, desc: 'Balance frío/cálido de la imagen (50 = neutro).' },
+  { id: 'denoise', label: 'REDUCCIÓN RUIDO', default: 18, desc: 'Limpieza de grano y artefactos de compresión.' },
+];
+
+const SUPPORTED_EXTS = ['mp4', 'mov', 'mkv', 'avi', 'webm', 'm4v'];
+
 const app = document.querySelector('#app');
 
 app.innerHTML = `
@@ -60,7 +161,7 @@ app.innerHTML = `
           <button id="changeBtn" class="btn-ghost hidden" type="button">Cambiar video</button>
         </div>
 
-        <input id="fileInput" type="file" accept="video/*" hidden />
+        <input id="fileInput" type="file" accept=".mp4,.mov,.mkv,.avi,.webm,.m4v,video/*" hidden />
 
         <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Seleccionar video">
           <div class="drop-icon">
@@ -71,7 +172,7 @@ app.innerHTML = `
             </svg>
           </div>
           <h2>Cargar video para mejorar</h2>
-          <p>Compatible con MP4, MOV y WebM. Procesamiento 100% privado en tu dispositivo.</p>
+          <p>Compatible con MP4, MOV, MKV, AVI, WEBM y M4V. Procesamiento local en tu dispositivo.</p>
           <button id="chooseBtn" class="btn-select" type="button">Seleccionar video</button>
         </div>
 
@@ -112,42 +213,68 @@ app.innerHTML = `
 
       <div class="controls-card">
         <div class="controls-header">
-          <h3>Ajustes de motor</h3>
+          <h3>Perfiles inteligentes</h3>
+          <button id="resetBtn" class="btn-ghost" type="button">Restablecer</button>
+        </div>
+
+        <div id="presetsBar" class="presets-bar">
+          ${Object.entries(PRESETS)
+            .map(
+              ([key, p], idx) =>
+                `<button type="button" class="preset-btn ${idx === 0 ? 'active' : ''}" data-preset="${key}">${p.label}</button>`
+            )
+            .join('')}
+        </div>
+
+        <div class="controls-header" style="margin-top:4px">
+          <h3>Sistema de color y detalle</h3>
         </div>
 
         <div class="sliders-grid">
-          <div class="control-box">
-            <div class="control-top">
-              <label class="control-label" for="structure">ESTRUCTURA</label>
-              <output id="structureOut" class="control-value">65</output>
+          ${CONTROL_DEFS.map(
+            (c) => `
+            <div class="control-box">
+              <div class="control-top">
+                <label class="control-label" for="${c.id}">${c.label}</label>
+                <output id="${c.id}Out" class="control-value">${c.default}</output>
+              </div>
+              <input id="${c.id}" class="range-slider" type="range" min="0" max="100" value="${c.default}" />
+              <p class="control-desc">${c.desc}</p>
             </div>
-            <input id="structure" class="range-slider" type="range" min="0" max="100" value="65" />
-            <p class="control-desc">Realza detalles finos y microtexturas preservando bordes limpios.</p>
-          </div>
+          `
+          ).join('')}
+        </div>
 
-          <div class="control-box">
-            <div class="control-top">
-              <label class="control-label" for="sharpen">AFILAR</label>
-              <output id="sharpenOut" class="control-value">20</output>
-            </div>
-            <input id="sharpen" class="range-slider" type="range" min="0" max="100" value="20" />
-            <p class="control-desc">Incrementa la nitidez general sin generar halos artificiales.</p>
+        <div class="export-options">
+          <div class="export-field">
+            <label for="qualitySelect">Calidad de exportación</label>
+            <select id="qualitySelect" class="export-select">
+              <option value="22">Alta (CRF 22)</option>
+              <option value="19" selected>Muy alta (CRF 19)</option>
+              <option value="16">Máxima (CRF 16)</option>
+            </select>
           </div>
-
-          <div class="control-box">
-            <div class="control-top">
-              <label class="control-label" for="clarity">CLARIDAD</label>
-              <output id="clarityOut" class="control-value">25</output>
-            </div>
-            <input id="clarity" class="range-slider" type="range" min="0" max="100" value="25" />
-            <p class="control-desc">Mejora la definición local y el microcontraste de la escena.</p>
+          <div class="export-field">
+            <label for="bitrateSelect">Bitrate de video</label>
+            <select id="bitrateSelect" class="export-select">
+              <option value="auto" selected>Automático (CRF)</option>
+              <option value="4M">4 Mbps</option>
+              <option value="8M">8 Mbps</option>
+              <option value="12M">12 Mbps</option>
+              <option value="20M">20 Mbps</option>
+            </select>
           </div>
         </div>
 
         <div class="action-area">
-          <button id="processBtn" class="btn-primary" type="button" disabled>
-            Procesar y exportar MP4
-          </button>
+          <div class="action-buttons">
+            <button id="processBtn" class="btn-primary" type="button" disabled>
+              Procesar y exportar MP4
+            </button>
+            <button id="cancelBtn" class="btn-cancel hidden" type="button">
+              Cancelar
+            </button>
+          </div>
 
           <div id="progressBox" class="progress-box hidden">
             <div class="progress-meta">
@@ -169,7 +296,7 @@ app.innerHTML = `
           </a>
 
           <p id="noticeText" class="notice">
-            FFmpeg WebAssembly · El procesamiento se ejecuta localmente en tu navegador.
+            FFmpeg WebAssembly · Procesamiento local en tu navegador (MP4 H.264 + AAC).
           </p>
         </div>
       </div>
@@ -190,36 +317,38 @@ let outputUrl = null;
 let ffmpeg = null;
 let engineLoaded = false;
 let isBusy = false;
+let cancelRequested = false;
+let processStartTime = 0;
+let lastFfmpegLog = '';
 let splitPercent = 50;
-
-const sliders = [
-  ['structure', 'structureOut'],
-  ['sharpen', 'sharpenOut'],
-  ['clarity', 'clarityOut'],
-];
 
 function updateSliderFill(input) {
   const pct = ((input.value - input.min) / (input.max - input.min)) * 100;
   input.style.setProperty('--pct', `${pct}%`);
 }
 
-function updateLivePreviewFilter() {
-  const s = Number($('structure').value) / 100;
-  const a = Number($('sharpen').value) / 100;
-  const c = Number($('clarity').value) / 100;
+function getControlValues() {
+  const vals = {};
+  for (const c of CONTROL_DEFS) {
+    vals[c.id] = Number($(c.id).value);
+  }
+  return vals;
+}
 
-  // Real-time visual approximation on the "DESPUÉS" layer
-  const sharpAmount = s * 0.45 + a * 0.55;
+function updateLivePreviewFilter() {
+  const v = getControlValues();
+
+  // Sharpness & Structure approximation via 3x3 convolution
+  const sharpAmount = (v.structure / 100) * 0.35 + (v.sharpen / 100) * 0.45;
   const center = (1 + 4 * sharpAmount).toFixed(3);
   const edge = (-sharpAmount).toFixed(3);
+  $('convMatrix').setAttribute('kernelMatrix', `0 ${edge} 0 ${edge} ${center} ${edge} 0 ${edge} 0`);
 
-  $('convMatrix').setAttribute(
-    'kernelMatrix',
-    `0 ${edge} 0 ${edge} ${center} ${edge} 0 ${edge} 0`
-  );
-
-  const slope = (1 + c * 0.16 + s * 0.04).toFixed(3);
-  const intercept = (-(c * 0.16 + s * 0.04) * 0.5).toFixed(3);
+  // Clarity + Contrast + Brightness
+  const contrastFactor = 1 + ((v.contrast - 50) / 50) * 0.25 + (v.clarity / 100) * 0.14;
+  const brightnessOffset = ((v.brightness - 50) / 50) * 0.14;
+  const slope = Math.max(0.5, contrastFactor).toFixed(3);
+  const intercept = (-(contrastFactor - 1) * 0.5 + brightnessOffset).toFixed(3);
 
   const transfer = $('clarityTransfer');
   for (const fn of transfer.children) {
@@ -227,19 +356,54 @@ function updateLivePreviewFilter() {
     fn.setAttribute('intercept', intercept);
   }
 
-  $('videoEnhanced').style.filter = 'url(#previewFilter)';
+  // Saturation + Vibrance + Temperature CSS approximation
+  const sat = Math.max(0.2, 1 + ((v.saturation - 50) / 50) * 0.45 + (v.vibrance / 100) * 0.28).toFixed(3);
+  const tempShift = ((v.temperature - 50) / 50) * 8; // subtle hue/sepia feel
+  const sepia = tempShift > 0 ? (tempShift * 0.015).toFixed(3) : '0';
+  const hue = tempShift < 0 ? `${(tempShift * 1.2).toFixed(1)}deg` : '0deg';
+
+  $('videoEnhanced').style.filter = `url(#previewFilter) saturate(${sat}) sepia(${sepia}) hue-rotate(${hue})`;
 }
 
-for (const [inputId, outId] of sliders) {
-  const input = $(inputId);
-  const out = $(outId);
+for (const c of CONTROL_DEFS) {
+  const input = $(c.id);
+  const out = $(`${c.id}Out`);
   updateSliderFill(input);
   input.addEventListener('input', () => {
     out.textContent = input.value;
     updateSliderFill(input);
     updateLivePreviewFilter();
+    document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
   });
 }
+
+function applyPreset(key) {
+  const preset = PRESETS[key];
+  if (!preset) return;
+  for (const [id, val] of Object.entries(preset.values)) {
+    const input = $(id);
+    const out = $(`${id}Out`);
+    if (input && out) {
+      input.value = String(val);
+      out.textContent = String(val);
+      updateSliderFill(input);
+    }
+  }
+  updateLivePreviewFilter();
+  document.querySelectorAll('.preset-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.preset === key);
+  });
+}
+
+$('presetsBar').addEventListener('click', (e) => {
+  const btn = e.target.closest('.preset-btn');
+  if (!btn) return;
+  applyPreset(btn.dataset.preset);
+});
+
+$('resetBtn').addEventListener('click', () => {
+  applyPreset('natural');
+});
 
 updateLivePreviewFilter();
 
@@ -247,6 +411,14 @@ function setNotice(text, isError = false) {
   const el = $('noticeText');
   el.textContent = text;
   el.classList.toggle('error', isError);
+}
+
+function formatEta(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '';
+  if (seconds < 60) return ` · ~${Math.ceil(seconds)}s restantes`;
+  const m = Math.floor(seconds / 60);
+  const s = Math.ceil(seconds % 60);
+  return ` · ~${m}m ${s}s restantes`;
 }
 
 function setProgress(pct, label) {
@@ -274,13 +446,11 @@ function applySplit(pct) {
 
 applySplit(50);
 
-// Split-screen pointer interaction (mouse + touch)
 let draggingSplit = false;
 function updateSplitFromClientX(clientX) {
   const rect = $('viewport').getBoundingClientRect();
   if (!rect.width) return;
-  const pct = ((clientX - rect.left) / rect.width) * 100;
-  applySplit(pct);
+  applySplit(((clientX - rect.left) / rect.width) * 100);
 }
 
 $('splitHandle').addEventListener('pointerdown', (e) => {
@@ -305,55 +475,41 @@ $('viewport').addEventListener('pointerdown', (e) => {
   updateSplitFromClientX(e.clientX);
 });
 
-// File selection & drag-and-drop
 $('chooseBtn').addEventListener('click', (e) => {
   e.stopPropagation();
   $('fileInput').click();
 });
-
 $('changeBtn').addEventListener('click', () => $('fileInput').click());
-
 $('dropzone').addEventListener('click', () => $('fileInput').click());
-
 $('dropzone').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
     $('fileInput').click();
   }
 });
-
 $('dropzone').addEventListener('dragover', (e) => {
   e.preventDefault();
   $('dropzone').classList.add('drag');
 });
-
-$('dropzone').addEventListener('dragleave', () => {
-  $('dropzone').classList.remove('drag');
-});
-
+$('dropzone').addEventListener('dragleave', () => $('dropzone').classList.remove('drag'));
 $('dropzone').addEventListener('drop', (e) => {
   e.preventDefault();
   $('dropzone').classList.remove('drag');
   if (e.dataTransfer.files[0]) loadVideo(e.dataTransfer.files[0]);
 });
-
 $('fileInput').addEventListener('change', (e) => {
   if (e.target.files[0]) loadVideo(e.target.files[0]);
 });
 
-function syncVideos(source, target) {
-  if (Math.abs(source.currentTime - target.currentTime) > 0.08) {
-    target.currentTime = source.currentTime;
-  }
+function getFileExtension(name) {
+  const ext = name.split('.').pop()?.toLowerCase() || '';
+  return SUPPORTED_EXTS.includes(ext) ? ext : '';
 }
 
 function loadVideo(file) {
-  if (!file.type.startsWith('video/')) {
-    setNotice('Selecciona un archivo de video válido (MP4, MOV, WebM).', true);
-    return;
-  }
-  if (file.size > 800 * 1024 * 1024) {
-    setNotice('El archivo supera los 800 MB. Prueba con un video más corto.', true);
+  const ext = getFileExtension(file.name);
+  if (!file.type.startsWith('video/') && !ext) {
+    setNotice('Formato no reconocido. Usa MP4, MOV, MKV, AVI, WEBM o M4V.', true);
     return;
   }
 
@@ -365,7 +521,6 @@ function loadVideo(file) {
   }
 
   videoUrl = URL.createObjectURL(file);
-
   const vOrig = $('videoOriginal');
   const vEnh = $('videoEnhanced');
   vOrig.src = videoUrl;
@@ -379,18 +534,24 @@ function loadVideo(file) {
   $('processBtn').disabled = false;
 
   const sizeMb = (file.size / 1048576).toFixed(1);
-  $('fileMeta').textContent = `${file.name} · ${sizeMb} MB`;
-  setNotice('Video listo. Ajusta Estructura, Afilar y Claridad y pulsa Procesar.');
+  const formatLabel = (ext || 'video').toUpperCase();
+  $('fileMeta').textContent = `${formatLabel} · ${sizeMb} MB`;
+
+  const devMem = navigator.deviceMemory || 4;
+  if (file.size > devMem * 180 * 1024 * 1024) {
+    setNotice(`Archivo grande (${sizeMb} MB) para procesamiento en navegador. Si falta memoria, usa un archivo más ligero.`, false);
+  } else {
+    setNotice('Video cargado. Ajusta los controles o elige un perfil y pulsa Procesar.');
+  }
 
   vEnh.onloadedmetadata = () => {
     const res = `${vEnh.videoWidth}×${vEnh.videoHeight}`;
-    $('fileMeta').textContent = `${res} · ${sizeMb} MB`;
+    $('fileMeta').textContent = `${formatLabel} · ${res} · ${sizeMb} MB`;
     $('timecode').textContent = `00:00 / ${formatTime(vEnh.duration)}`;
     $('seekBar').value = '0';
   };
 }
 
-// Unified playback controls
 const vOrig = $('videoOriginal');
 const vEnh = $('videoEnhanced');
 
@@ -414,7 +575,9 @@ $('playBtn').addEventListener('click', async () => {
 
 vEnh.addEventListener('timeupdate', () => {
   if (!vEnh.duration) return;
-  syncVideos(vEnh, vOrig);
+  if (Math.abs(vEnh.currentTime - vOrig.currentTime) > 0.08) {
+    vOrig.currentTime = vEnh.currentTime;
+  }
   const pct = (vEnh.currentTime / vEnh.duration) * 100;
   $('seekBar').value = String(pct);
   $('timecode').textContent = `${formatTime(vEnh.currentTime)} / ${formatTime(vEnh.duration)}`;
@@ -432,12 +595,18 @@ $('seekBar').addEventListener('input', (e) => {
   vOrig.currentTime = targetTime;
 });
 
-// FFmpeg WebAssembly Engine
 async function ensureEngine() {
-  if (engineLoaded) return;
+  if (engineLoaded && ffmpeg) return;
   ffmpeg = new FFmpeg();
+  ffmpeg.on('log', ({ message }) => {
+    if (message && message.trim()) lastFfmpegLog = message.trim();
+  });
   ffmpeg.on('progress', ({ progress }) => {
-    setProgress(8 + progress * 86, 'Procesando fotogramas...');
+    if (cancelRequested) return;
+    const p = Math.max(0, Math.min(1, progress));
+    const elapsed = (Date.now() - processStartTime) / 1000;
+    const eta = p > 0.03 ? (elapsed / p) * (1 - p) : 0;
+    setProgress(8 + p * 86, `Procesando fotogramas...${formatEta(eta)}`);
   });
   setProgress(2, 'Cargando motor FFmpeg WebAssembly...');
   const base = 'https://unpkg.com/@ffmpeg/core@0.12.10/dist/umd';
@@ -448,48 +617,94 @@ async function ensureEngine() {
   engineLoaded = true;
 }
 
+function buildFilterChain(v) {
+  const filters = ['format=yuv420p'];
+
+  if (v.denoise > 0) {
+    const luma = ((v.denoise / 100) * 3.5).toFixed(2);
+    const chroma = ((v.denoise / 100) * 2.5).toFixed(2);
+    filters.push(`hqdn3d=${luma}:${chroma}:3:3`);
+  }
+
+  if (v.structure > 0) {
+    const amt = ((v.structure / 100) * 0.95).toFixed(2);
+    filters.push(`unsharp=5:5:${amt}:5:5:0`);
+  }
+
+  if (v.sharpen > 0) {
+    const amt = ((v.sharpen / 100) * 0.85).toFixed(2);
+    filters.push(`unsharp=3:3:${amt}:3:3:0`);
+  }
+
+  const contrast = (1 + ((v.contrast - 50) / 50) * 0.22 + (v.clarity / 100) * 0.12).toFixed(3);
+  const brightness = (((v.brightness - 50) / 50) * 0.12).toFixed(3);
+  const saturation = Math.max(0.1, 1 + ((v.saturation - 50) / 50) * 0.4 + (v.vibrance / 100) * 0.22).toFixed(3);
+  filters.push(`eq=contrast=${contrast}:brightness=${brightness}:saturation=${saturation}`);
+
+  if (v.temperature !== 50) {
+    const shift = ((v.temperature - 50) / 50) * 0.14;
+    const rs = shift.toFixed(3);
+    const bs = (-shift).toFixed(3);
+    filters.push(`colorbalance=rs=${rs}:bs=${bs}`);
+  }
+
+  return filters;
+}
+
+$('cancelBtn').addEventListener('click', () => {
+  if (!isBusy) return;
+  cancelRequested = true;
+  if (ffmpeg) {
+    try {
+      ffmpeg.terminate();
+    } catch {
+      // Ignore termination errors
+    }
+    ffmpeg = null;
+    engineLoaded = false;
+  }
+  isBusy = false;
+  $('cancelBtn').classList.add('hidden');
+  $('progressBox').classList.add('hidden');
+  $('processBtn').disabled = !currentFile;
+  setNotice('Procesamiento cancelado. Memoria liberada.');
+});
+
 $('processBtn').addEventListener('click', async () => {
   if (!currentFile || isBusy) return;
   isBusy = true;
+  cancelRequested = false;
+  lastFfmpegLog = '';
+  processStartTime = Date.now();
+
   $('processBtn').disabled = true;
+  $('cancelBtn').classList.remove('hidden');
   $('downloadBtn').classList.add('hidden');
+
+  const ext = getFileExtension(currentFile.name) || 'mp4';
+  const inputName = `input.${ext}`;
+  const outputName = 'structure-ai-enhanced.mp4';
 
   try {
     await ensureEngine();
+    if (cancelRequested) return;
 
-    const extMatch = currentFile.name.split('.').pop()?.toLowerCase().match(/^(mp4|mov|webm|m4v)$/);
-    const ext = extMatch ? extMatch[0] : 'mp4';
-    const inputName = `input.${ext}`;
-    const outputName = 'structure-ai-enhanced.mp4';
-
+    setProgress(5, 'Cargando video en memoria...');
     await ffmpeg.writeFile(inputName, await fetchFile(currentFile));
+    if (cancelRequested) return;
 
-    const s = Number($('structure').value);
-    const a = Number($('sharpen').value);
-    const c = Number($('clarity').value);
-
-    const filters = [];
-    if (s > 0) {
-      // Contrast Adaptive Sharpening: enhances microtextures while minimizing halos
-      filters.push(`cas=strength=${(s / 100).toFixed(2)}`);
-    }
-    if (a > 0) {
-      // Controlled unsharp mask for crispness without excessive noise
-      filters.push(`unsharp=5:5:${((a / 100) * 1.1).toFixed(2)}:5:5:0`);
-    }
-    if (c > 0) {
-      // Subtle local contrast & definition
-      filters.push(`eq=contrast=${(1 + (c / 100) * 0.16).toFixed(3)}:saturation=${(1 + (c / 100) * 0.05).toFixed(3)}`);
-    }
+    const filters = buildFilterChain(getControlValues());
+    const crf = $('qualitySelect').value;
+    const bitrate = $('bitrateSelect').value;
 
     const args = [
       '-i', inputName,
       '-map', '0:v:0',
       '-map', '0:a?',
-      ...(filters.length ? ['-vf', filters.join(',')] : []),
+      '-vf', filters.join(','),
       '-c:v', 'libx264',
       '-preset', 'ultrafast',
-      '-crf', '19',
+      ...(bitrate === 'auto' ? ['-crf', crf] : ['-b:v', bitrate, '-maxrate', bitrate, '-bufsize', bitrate]),
       '-pix_fmt', 'yuv420p',
       '-c:a', 'aac',
       '-b:a', '192k',
@@ -498,7 +713,11 @@ $('processBtn').addEventListener('click', async () => {
     ];
 
     setProgress(7, 'Iniciando procesamiento de video...');
-    await ffmpeg.exec(args);
+    const exitCode = await ffmpeg.exec(args);
+    if (cancelRequested) return;
+    if (exitCode !== 0) {
+      throw new Error(lastFfmpegLog || `FFmpeg finalizó con código ${exitCode}`);
+    }
 
     setProgress(97, 'Generando archivo MP4...');
     const data = await ffmpeg.readFile(outputName);
@@ -520,11 +739,20 @@ $('processBtn').addEventListener('click', async () => {
       // Ignore cleanup errors
     }
   } catch (err) {
+    if (cancelRequested) return;
     console.error(err);
     $('progressBox').classList.add('hidden');
-    setNotice(`No se pudo procesar el video. Prueba con un MP4 más corto. ${err?.message || ''}`, true);
+    const detail = err?.message || lastFfmpegLog || 'Error desconocido';
+    const isMem = /memory|oom|out of memory|allocation/i.test(detail);
+    setNotice(
+      isMem
+        ? 'Memoria insuficiente en el navegador para este video. Prueba con un archivo más ligero o menor bitrate.'
+        : `Error al procesar: ${detail}`,
+      true
+    );
   } finally {
     isBusy = false;
+    $('cancelBtn').classList.add('hidden');
     $('processBtn').disabled = !currentFile;
   }
 });
